@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -19,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.jellyfin.androidtv.R
+import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.constant.getQualityProfiles
 import org.jellyfin.androidtv.preference.UserPreferences
 import org.jellyfin.androidtv.preference.UserSettingPreferences
@@ -51,6 +54,10 @@ fun SettingsPlaybackAdvancedScreen() {
 	val userPreferences = koinInject<UserPreferences>()
 	val userSettingPreferences = koinInject<UserSettingPreferences>()
 
+	val session by koinInject<SessionRepository>().currentSession.collectAsState()
+	val lockKey = session?.let { "${it.serverId}/${it.userId}" }
+	val locks = context.getSharedPreferences("seek_lock", 0)
+
 	SettingsColumn {
 		item {
 			ListSection(
@@ -60,6 +67,21 @@ fun SettingsPlaybackAdvancedScreen() {
 		}
 
 		item { ListSection(headingContent = { Text(stringResource(R.string.pref_customization)) }) }
+
+		if (lockKey != null) {
+			item {
+				var locked by remember(lockKey) { mutableStateOf(locks.getBoolean(lockKey, false)) }
+				ListButton(
+					headingContent = { Text(stringResource(R.string.pref_lock_seeking)) },
+					trailingContent = { Checkbox(checked = locked) },
+					onClick = {
+						locked = !locked
+						locks.edit().putBoolean(lockKey, locked).apply()
+					},
+					modifier = Modifier.focusKey("seek_lock")
+				)
+			}
+		}
 
 		item {
 			var resumeSubtractDuration by rememberPreference(userPreferences, UserPreferences.resumeSubtractDuration)
