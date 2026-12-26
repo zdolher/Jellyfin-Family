@@ -14,9 +14,9 @@ android {
 		targetSdk = libs.versions.android.targetSdk.get().toInt()
 
 		// Release version
-		applicationId = namespace
-		versionName = project.getVersionName()
-		versionCode = getVersionCode(versionName!!)
+		applicationId = "org.jellyfin.androidtv.family"
+		versionName = "0.2.0"
+		versionCode = 200
 	}
 
 	buildFeatures {
@@ -58,12 +58,12 @@ android {
 			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
 			// Set package names used in various XML files
-			resValue("string", "app_id", namespace!!)
-			resValue("string", "app_search_suggest_authority", "${namespace}.content")
-			resValue("string", "app_search_suggest_intent_data", "content://${namespace}.content/intent")
+			resValue("string", "app_id", "org.jellyfin.androidtv.family")
+			resValue("string", "app_search_suggest_authority", "org.jellyfin.androidtv.family.content")
+			resValue("string", "app_search_suggest_intent_data", "content://org.jellyfin.androidtv.family.content/intent")
 
 			// Set flavored application name
-			resValue("string", "app_name", "@string/app_name_release")
+			resValue("string", "app_name", "Jellyfin Family")
 
 			buildConfigField("boolean", "DEVELOPMENT", "false")
 
@@ -75,12 +75,12 @@ android {
 			applicationIdSuffix = ".debug"
 
 			// Set package names used in various XML files
-			resValue("string", "app_id", namespace + applicationIdSuffix)
-			resValue("string", "app_search_suggest_authority", "${namespace + applicationIdSuffix}.content")
-			resValue("string", "app_search_suggest_intent_data", "content://${namespace + applicationIdSuffix}.content/intent")
+			resValue("string", "app_id", "org.jellyfin.androidtv.family" + applicationIdSuffix)
+			resValue("string", "app_search_suggest_authority", "${"org.jellyfin.androidtv.family" + applicationIdSuffix}.content")
+			resValue("string", "app_search_suggest_intent_data", "content://${"org.jellyfin.androidtv.family" + applicationIdSuffix}.content/intent")
 
 			// Set flavored application name
-			resValue("string", "app_name", "@string/app_name_debug")
+			resValue("string", "app_name", "Jellyfin Family Dev")
 
 			buildConfigField("boolean", "DEVELOPMENT", (defaultConfig.versionCode!! < 100).toString())
 		}
@@ -97,7 +97,7 @@ android {
 	}
 }
 
-base.archivesName.set("jellyfin-androidtv-v${project.getVersionName()}")
+base.archivesName.set("Jellyfin-Family-0.2.0")
 
 tasks.register("versionTxt") {
 	val path = layout.buildDirectory.asFile.get().resolve("version.txt")

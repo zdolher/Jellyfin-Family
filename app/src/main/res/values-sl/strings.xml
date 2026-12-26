@@ -638,4 +638,9 @@
     <string name="filters">Filtri</string>
     <string name="backdrop_behavior_with_blur">Ozadje z zameglitvijo</string>
     <string name="backdrop_behavior_without_blur">Ozadje brez zameglitve</string>
+    <string name="family_controls">Družinske nastavitve</string>
+    <string name="family_back">Nazaj</string>
+    <string name="family_loading">Nalaganje profilov …</string>
+    <string name="family_error">Preverjanje dostopa ali nalaganje profilov ni uspelo. Vrni se in poskusi znova.</string>
+    <string name="pref_lock_seeking">Onemogoči previjanje za ta profil na tem televizorju</string>
 </resources>

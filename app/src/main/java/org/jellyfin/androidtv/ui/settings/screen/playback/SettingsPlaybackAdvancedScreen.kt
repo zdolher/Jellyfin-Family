@@ -55,8 +55,19 @@ fun SettingsPlaybackAdvancedScreen() {
 	val userSettingPreferences = koinInject<UserSettingPreferences>()
 
 	val session by koinInject<SessionRepository>().currentSession.collectAsState()
-	val lockKey = session?.let { "${it.serverId}/${it.userId}" }
-	val locks = context.getSharedPreferences("seek_lock", 0)
+	val familyApi = koinInject<ApiClient>()
+	var admin by remember(session) { mutableStateOf(false) }
+	var familyOpen by remember(session) { mutableStateOf(false) }
+	val active = session
+	androidx.compose.runtime.LaunchedEffect(active) {
+		admin = active != null && isFamilyAdmin(familyApi, active)
+	}
+	if (familyOpen && admin && active != null) {
+		androidx.compose.runtime.key(active) {
+			FamilyControls(active) { familyOpen = false }
+		}
+		return
+	}
 
 	SettingsColumn {
 		item {
@@ -68,17 +79,12 @@ fun SettingsPlaybackAdvancedScreen() {
 
 		item { ListSection(headingContent = { Text(stringResource(R.string.pref_customization)) }) }
 
-		if (lockKey != null) {
+		if (admin) {
 			item {
-				var locked by remember(lockKey) { mutableStateOf(locks.getBoolean(lockKey, false)) }
 				ListButton(
-					headingContent = { Text(stringResource(R.string.pref_lock_seeking)) },
-					trailingContent = { Checkbox(checked = locked) },
-					onClick = {
-						locked = !locked
-						locks.edit().putBoolean(lockKey, locked).apply()
-					},
-					modifier = Modifier.focusKey("seek_lock")
+					headingContent = { Text(stringResource(R.string.family_controls)) },
+					onClick = { familyOpen = true },
+					modifier = Modifier.focusKey("family_controls"),
 				)
 			}
 		}
