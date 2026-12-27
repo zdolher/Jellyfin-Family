@@ -17,6 +17,8 @@ import org.jellyfin.androidtv.data.compat.PlaybackException;
 import org.jellyfin.androidtv.data.compat.StreamInfo;
 import org.jellyfin.androidtv.data.compat.VideoOptions;
 import org.jellyfin.androidtv.data.model.DataRefreshService;
+import org.jellyfin.androidtv.auth.repository.Session;
+import org.jellyfin.androidtv.auth.repository.SessionRepository;
 import org.jellyfin.androidtv.preference.UserPreferences;
 import org.jellyfin.androidtv.preference.UserSettingPreferences;
 import org.jellyfin.androidtv.preference.constant.NextUpBehavior;
@@ -180,9 +182,9 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     }
 
     public void setPlaybackSpeed(float speed) {
-        mRequestedPlaybackSpeed = speed;
+        mRequestedPlaybackSpeed = seekingLocked() ? 1.0f : speed;
         if (hasInitializedVideoManager()) {
-            mVideoManager.setPlaybackSpeed(speed);
+            mVideoManager.setPlaybackSpeed(mRequestedPlaybackSpeed);
         }
     }
 
@@ -220,8 +222,17 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         return mCurrentStreamInfo;
     }
 
+    private boolean seekingLocked() {
+        if (mFragment == null || mFragment.getContext() == null) return false;
+        Session session = KoinJavaComponent.<SessionRepository>get(SessionRepository.class)
+                .getCurrentSession().getValue();
+        if (session == null) return false;
+        String key = session.getServerId() + "/" + session.getUserId();
+        return mFragment.requireContext().getSharedPreferences("seek_lock", 0).getBoolean(key, false);
+    }
+
     public boolean canSeek() {
-        return !isLiveTv;
+        return !isLiveTv && !seekingLocked();
     }
 
     public boolean isLiveTv() {
@@ -684,7 +695,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
 
         // set playback speed to user selection, or 1 if we're watching live-tv
         if (mVideoManager != null)
-            mVideoManager.setPlaybackSpeed(isLiveTv() ? 1.0f : mRequestedPlaybackSpeed);
+            mVideoManager.setPlaybackSpeed((isLiveTv() || seekingLocked()) ? 1.0f : mRequestedPlaybackSpeed);
 
         if (mFragment != null) mFragment.updateDisplay();
 
@@ -969,6 +980,11 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     }
 
     public void seek(long pos, boolean skipToNext) {
+        if (seekingLocked()) return;
+        performSeek(pos, skipToNext);
+    }
+
+    private void performSeek(long pos, boolean skipToNext) {
         if (pos <= 0) pos = 0;
 
         Timber.i("Trying to seek from %s to %d", mCurrentPosition, pos);
@@ -1068,6 +1084,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     };
 
     private void skip(int msec) {
+        if (seekingLocked()) return;
         if (hasInitializedVideoManager() && (isPlaying() || isPaused()) && spinnerOff && mVideoManager.getCurrentPosition() > 0) { //guard against skipping before playback has truly begun
             mHandler.removeCallbacks(skipRunnable);
             refreshCurrentPosition();
@@ -1179,7 +1196,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
                     // wait until we have valid duration
                     mHandler.postDelayed(this, 25);
                 } else if (mVideoManager.isSeekable()) {
-                    seek(position);
+                    performSeek(position, false);
                 } else {
                     finishedInitialSeek = true;
                 }
