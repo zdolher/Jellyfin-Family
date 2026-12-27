@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -19,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.jellyfin.androidtv.R
+import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.constant.getQualityProfiles
 import org.jellyfin.androidtv.preference.UserPreferences
 import org.jellyfin.androidtv.preference.UserSettingPreferences
@@ -51,6 +54,21 @@ fun SettingsPlaybackAdvancedScreen() {
 	val userPreferences = koinInject<UserPreferences>()
 	val userSettingPreferences = koinInject<UserSettingPreferences>()
 
+	val session by koinInject<SessionRepository>().currentSession.collectAsState()
+	val familyApi = koinInject<ApiClient>()
+	var admin by remember(session) { mutableStateOf(false) }
+	var familyOpen by remember(session) { mutableStateOf(false) }
+	val active = session
+	androidx.compose.runtime.LaunchedEffect(active) {
+		admin = active != null && isFamilyAdmin(familyApi, active)
+	}
+	if (familyOpen && admin && active != null) {
+		androidx.compose.runtime.key(active) {
+			FamilyControls(active) { familyOpen = false }
+		}
+		return
+	}
+
 	SettingsColumn {
 		item {
 			ListSection(
@@ -60,6 +78,16 @@ fun SettingsPlaybackAdvancedScreen() {
 		}
 
 		item { ListSection(headingContent = { Text(stringResource(R.string.pref_customization)) }) }
+
+		if (admin) {
+			item {
+				ListButton(
+					headingContent = { Text(stringResource(R.string.family_controls)) },
+					onClick = { familyOpen = true },
+					modifier = Modifier.focusKey("family_controls"),
+				)
+			}
+		}
 
 		item {
 			var resumeSubtractDuration by rememberPreference(userPreferences, UserPreferences.resumeSubtractDuration)

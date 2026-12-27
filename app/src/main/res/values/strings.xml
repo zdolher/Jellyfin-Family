@@ -701,4 +701,9 @@
     <string name="eac3_atmos">DD+ Atmos</string>
     <string name="truehd_atmos">TrueHD Atmos</string>
     <string name="more">More</string>
+    <string name="pref_lock_seeking">Disable seeking for this profile on this TV</string>
+    <string name="family_controls">Family Controls</string>
+    <string name="family_back">Back</string>
+    <string name="family_loading">Loading profiles…</string>
+    <string name="family_error">Could not verify access or load profiles. Return and try again.</string>
 </resources>
