@@ -1,83 +1,63 @@
-# Jellyfin Family
+# Jellyfin Family for Android TV
 
-Unofficial Android TV fork with administrator-managed seeking controls per profile and TV. [Setup, testing and releases](FAMILY.md).
+Keep a film or episode playing at normal speed when someone presses the remote's arrow keys. An administrator can turn off fast-forward and rewind for one profile on the living room TV while everyone else keeps their usual controls.
 
----
+**[Download a signed APK from Releases](https://github.com/zdolher/Jellyfin-Family/releases)** · [Source for 0.2.0](https://github.com/zdolher/Jellyfin-Family/tree/6ffda447068b02ef74f7ab895641cbbd8c2c48e8) · [Build and signing](FAMILY.md)
 
-<h1 align="center">Jellyfin for Android TV</h1>
-<h3 align="center">Part of the <a href="https://jellyfin.org">Jellyfin Project</a></h3>
+Jellyfin Family is an independent fork of [Jellyfin for Android TV](https://github.com/jellyfin/jellyfin-androidtv), based on v0.20.2. It works with your existing server. No plugin or server configuration change is needed.
 
----
+## What changes during playback?
 
-<p align="center">
-<img alt="Logo banner" src="https://raw.githubusercontent.com/jellyfin/jellyfin-ux/master/branding/SVG/banner-logo-solid.svg?sanitize=true"/>
-<br/><br/>
-<a href="https://github.com/jellyfin/jellyfin-androidtv">
-<img alt="GPL 2.0 License" src="https://img.shields.io/github/license/jellyfin/jellyfin-androidtv.svg"/>
-</a>
-<a href="https://github.com/jellyfin/jellyfin-androidtv/releases">
-<img alt="Current Release" src="https://img.shields.io/github/release/jellyfin/jellyfin-androidtv.svg"/>
-</a>
-<a href="https://translate.jellyfin.org/projects/jellyfin-android/jellyfin-androidtv/">
-<img alt="Translation Status" src="https://translate.jellyfin.org/widgets/jellyfin-android/-/jellyfin-androidtv/svg-badge.svg"/>
-</a>
-<br/>
-<a href="https://opencollective.com/jellyfin">
-<img alt="Donate" src="https://img.shields.io/opencollective/all/jellyfin.svg?label=backers"/>
-</a>
-<a href="https://features.jellyfin.org">
-<img alt="Feature Requests" src="https://img.shields.io/badge/fider-vote%20on%20features-success.svg"/>
-</a>
-<a href="https://matrix.to/#/+jellyfin:matrix.org">
-<img alt="Chat on Matrix" src="https://img.shields.io/matrix/jellyfin:matrix.org.svg?logo=matrix"/>
-</a>
-<br/>
-<a href="https://play.google.com/store/apps/details?id=org.jellyfin.androidtv">
-<img width="153" alt="Jellyfin on Google Play" src="https://jellyfin.org/images/store-icons/google-play.png"/>
-</a>
-<a href="https://www.amazon.com/gp/aw/d/B07TX7Z725">
-<img width="153" alt="Jellyfin on Amazon Appstore" src="https://jellyfin.org/images/store-icons/amazon.png"/>
-</a>
-<a href="https://f-droid.org/en/packages/org.jellyfin.androidtv/">
-<img width="153" alt="Jellyfin on F-Droid" src="https://jellyfin.org/images/store-icons/fdroid.png"/>
-</a>
-<br/>
-<a href="https://repo.jellyfin.org/releases/client/androidtv/">Download archive</a>
-</p>
+| Action | Restricted profile | Other profiles |
+| --- | --- | --- |
+| Fast-forward, rewind or move the playhead | Blocked in the built-in player | Usual behavior |
+| Change playback speed | Fixed at 1× | Usual behavior |
+| Skip a segment through the player's seek function | Blocked, including automatic jumps | Usual behavior |
+| Pause, continue or stop | Available | Available |
+| Resume a saved position or play from the beginning | Available from the item page | Available |
 
-Jellyfin for Android TV is a Jellyfin client for Android TV, Nvidia Shield, and Amazon Fire TV devices. We welcome all contributions and pull
-requests! If you have a larger feature in mind please open an issue so we can discuss the implementation before you start. 
+Restrictions start **off**. Each setting belongs to one server, one profile and one TV. The new controls follow the app's language preference and include English and Slovenian.
 
-## Building
+## Install on your TV
 
-The app uses Gradle and requires the Android SDK. We recommend using Android Studio, which includes all required dependencies, for
-development and building. For manual building without Android Studio make sure a compatible JDK and Android SDK are installed and in your
-PATH, then use the Gradle wrapper (`./gradlew`) to build the project with the `assembleDebug` Gradle task to generate an apk file:
+1. Open [Releases](https://github.com/zdolher/Jellyfin-Family/releases). Under **Assets**, download **Jellyfin-Family-0.2.0.apk** and its matching **.sha256** file. If the release is still a draft, wait for the signed assets to appear. The source archives cannot be installed on a TV.
+2. On a computer, check the download before transferring it. For 0.2.0 the SHA-256 digest is `c2c7411d372d5d53b600c1f1d6aa458e9b73fb867324ac9241f8145ff514ec23`. In PowerShell, run `Get-FileHash .\Jellyfin-Family-0.2.0.apk -Algorithm SHA256`. On Linux, run `sha256sum -c Jellyfin-Family-0.2.0.apk.sha256` in the download directory.
+3. Copy the APK to a USB drive, connect it to the TV and open the APK with a file manager. If prompted, allow that file manager to install apps, then revoke the permission after installation. Alternatively, use the ADB instructions below.
+4. Open **Jellyfin Family** and connect to your Jellyfin server. You can keep the official client installed. This separate app has its own sign-in and settings.
 
-```shell
-./gradlew assembleDebug
+### Install or update with ADB
+
+With Android Platform Tools installed and the TV already paired or authorized, run:
+
+```sh
+adb devices -l
+adb -s SERIAL install -r Jellyfin-Family-0.2.0.apk
 ```
 
-The task will create an APK file in the `/app/build/outputs/apk/debug` directory. This APK file uses a different app-id from our stable
-builds and can be manually installed to your device.
+Replace `SERIAL` with the TV identifier listed as `device`. Disable debugging when finished. To retain settings, update the existing Family installation with a newer APK signed by the same key. The package ID is `org.jellyfin.androidtv.family`.
 
-## Branching
+**Signing certificate SHA-256**
+`d205f150af839489614237c18814aca6f50f9d8700bdb8f1bfcc19edb4332768`
 
-The `master` branch is the primary development branch and the target for all pull requests. It is **unstable** and may contain breaking
-changes or unresolved bugs. For production deployments and forks, always use the latest `release-x.y.z` branch. Do not base production work
-or long-lived forks on `master`.
+## Set up Family Controls
 
-Release branches are created at the start of a beta cycle and are kept up to date with each published release. Maintainers will cherry-pick
-selected changes into release branches as needed for backports. These branches are reused for subsequent patch releases.
+1. Sign in with a Jellyfin server administrator account.
+2. Open **Settings → Playback → Advanced → Family Controls**.
+3. Select a profile and enable **Disable seeking for this profile on this TV**.
+4. Sign out of the administrator account. Avoid automatic administrator sign-in on a shared TV.
+5. Switch to the selected profile, start a new video and try the left and right buttons. Check a second profile for normal playback.
 
-## Translating
+To restore seeking, return as an administrator and clear the same checkbox. Repeat setup separately on other TVs.
 
-Translations can be improved very easily from our [Weblate](https://translate.jellyfin.org/projects/jellyfin-android/jellyfin-androidtv)
-instance. Look through the following graphic to see if your native language could use some work! We cannot accept changes to translation
-files via pull requests.
+## Troubleshooting and limits
 
-<p align="center">
-<a href="https://translate.jellyfin.org/engage/jellyfin-android/">
-<img alt="Detailed Translation Status" src="https://translate.jellyfin.org/widgets/jellyfin-android/-/jellyfin-androidtv/multi-auto.svg"/>
-</a>
-</p>
+- **Family Controls is missing.** Check that you opened Jellyfin Family, signed in as a server administrator and can reach the server. Reopen Advanced after reconnecting.
+- **A setting does not save.** The app checks administrator status again before writing. If verification fails, the previous setting remains in effect.
+- **A skip button is visible.** Some controls can remain visible even when the player ignores the jump. Check the playback time.
+- **Another app still allows seeking.** Only the built-in player in this installation is covered. An external player, another client, a different profile or clearing app data can bypass the setting. It does not restrict content or screen time.
+
+Version 0.2.0 was tested on a Xiaomi TV running Android 10. Other devices and playback paths may behave differently.
+
+## Credits and license
+
+The original Android TV client is maintained by [Jellyfin contributors](https://github.com/jellyfin/jellyfin-androidtv/graphs/contributors). This community fork is independent of the Jellyfin project. The Family changes and documentation were developed primarily with ChatGPT, with hands-on testing by the fork maintainer. See the [GPL license](LICENSE) and [original project documentation](README.upstream.md).

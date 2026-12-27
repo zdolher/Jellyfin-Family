@@ -21,4 +21,4 @@ On Debian install gh, openjdk-21-jre-headless and apksigner. After CI passes, ru
 
 ## Release and upstream
 
-After testing, create a draft GitHub Release from the exact tested commit, include the signed APK and checksum, and keep the corresponding source available. For upstream review port only playback, settings and translations to the current upstream base. Exclude fork branding, packaging, signing and workflow changes.
+After testing, create a draft GitHub Release from the exact tested commit, include the signed APK and checksum, and keep the corresponding source available.
